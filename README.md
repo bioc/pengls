@@ -22,7 +22,7 @@ suppressPackageStartupMessages(library(pengls))
 cat("pengls package version", as.character(packageVersion("pengls")), "\n")
 ```
 
-    ## pengls package version 1.5.0
+    ## pengls package version 1.21.1
 
 # Illustration
 
@@ -30,17 +30,17 @@ We first create a toy dataset with spatial coordinates.
 
 ``` r
 library(nlme)
-n <- 75 #Sample size
-p <- 100 #Number of features
-g <- 10 #Size of the grid
-#Generate grid
+n <- 75 # Sample size
+p <- 100 # Number of features
+g <- 10 # Size of the grid
+# Generate grid
 Grid <- expand.grid("x" = seq_len(g), "y" = seq_len(g))
 # Sample points from grid without replacement
-GridSample <- Grid[sample(nrow(Grid), n, replace = FALSE),]
-#Generate outcome and regressors
-b <- matrix(rnorm(p*n), n , p)
-a <- rnorm(n, mean = b %*% rbinom(p, size = 1, p = 0.25), sd = 0.1) #25% signal
-#Compile to a matrix
+GridSample <- Grid[sample(nrow(Grid), n, replace = FALSE), ]
+# Generate outcome and regressors
+b <- matrix(rnorm(p * n), n, p)
+a <- rnorm(n, mean = b %*% rbinom(p, size = 1, p = 0.25), sd = 0.1) # 25% signal
+# Compile to a matrix
 df <- data.frame("a" = a, "b" = b, GridSample)
 ```
 
@@ -63,15 +63,20 @@ number of regressors, with the chosen covariance structure and for a
 prespecified penalty parameter $\lambda=0.2$.
 
 ``` r
-#Fit the pengls model, for simplicity for a simple lambda
-penglsFit <- pengls(data = df, outVar = "a", xNames = grep(names(df), pattern = "b", value =TRUE),
-glsSt <- corStruct, lambda = 0.2, verbose = TRUE)
+# Fit the pengls model, for simplicity for a simple lambda
+penglsFit <- pengls(
+    data = df, outVar = "a", xNames = grep(names(df), pattern = "b", value = TRUE),
+    glsSt <- corStruct, lambda = 0.2, verbose = TRUE
+)
 ```
 
     ## Starting iterations...
     ## Iteration 1 
     ## Iteration 2 
-    ## Iteration 3
+    ## Iteration 3 
+    ## Iteration 4 
+    ## Iteration 5 
+    ## Iteration 6
 
 Standard extraction functions like print(), coef() and predict() are
 defined for the new “pengls” object.
@@ -81,7 +86,7 @@ penglsFit
 ```
 
     ## pengls model with correlation structure: corGaus 
-    ##  and 47 non-zero coefficients
+    ##  and 26 non-zero coefficients
 
 ``` r
 penglsCoef <- coef(penglsFit)
