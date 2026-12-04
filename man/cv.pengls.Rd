@@ -39,7 +39,7 @@ cv.pengls(
 
 \item{foldid}{An optional vector defining the fold}
 
-\item{scale, center}{booleans, should regressors be scaled to zero mean and variance 1? Defaults to TRUE}
+\item{scale, center}{booleans, should regressors be scaled to zero mean and variance 1?}
 
 \item{cvType}{A character vector defining the type of cross-validation.
 Either "random" or "blocked", ignored if foldid is provided}

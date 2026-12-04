@@ -12,11 +12,15 @@ export(pengls)
 import(glmnet)
 import(nlme)
 importFrom(BiocParallel,bplapply)
-importFrom(nlme,Initialize)
-importFrom(nlme,corMatrix)
-importFrom(stats,coef)
-importFrom(stats,kmeans)
-importFrom(stats,logLik)
-importFrom(stats,optim)
-importFrom(stats,predict)
-importFrom(stats,var)
+importFrom(nlme,
+  Initialize,
+  corMatrix
+)
+importFrom(stats,
+  coef,
+  kmeans,
+  logLik,
+  optim,
+  predict,
+  var
+)

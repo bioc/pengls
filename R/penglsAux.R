@@ -67,3 +67,13 @@ print.cv.pengls = function(x, ...) {
     cat("Cross-validated pengls model with correlation structure:", Class, "\n and", sum(coef(x)!=0)-1, "non-zero coefficients.\n",
         length(unique(x$foldid)), "fold cross-validation yielded an estimated", x$loss, "of", x$cvOpt, ".")
 }
+
+#' Extract coordinates from glsSt object
+#'
+#' @inheritParams pengls
+#'
+#' @returns A character vector of coordinate names
+parseCoords = function(glsSt){
+        foo = trimws(strsplit(split = "\\+", as.character(attr(glsSt, "formula"))[2])[[1]]) #Extract the coordinates from the formula
+        foo[!foo %in% c("+", " ")]
+}

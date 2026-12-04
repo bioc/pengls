@@ -48,7 +48,7 @@ pengls(
 
 \item{verbose}{a boolean, should output be printed?}
 
-\item{scale, center}{booleans, should regressors be scaled to zero mean and variance 1? Defaults to TRUE}
+\item{scale, center}{booleans, should regressors be scaled to zero mean and variance 1?}
 
 \item{optControl}{control arguments, passed onto nlme::gls' control argument}
 

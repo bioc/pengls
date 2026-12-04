@@ -12,7 +12,7 @@
 #' @param maxIter maximum number of iterations between glmnet and gls
 #' @param tol A convergence tolerance
 #' @param verbose a boolean, should output be printed?
-#' @param scale,center booleans, should regressors be scaled to zero mean and variance 1? Defaults to TRUE
+#' @param scale,center booleans, should regressors be scaled to zero mean and variance 1?
 #' @param nfolds an integer, the number of folds used in cv.glmnet to find lambda
 #' @param penalty.factor passed onto glmnet:glmnet. The first entry is zero by default for the intercept, which is not shrunk
 #' @param ... passed onto glmnet::glmnet
@@ -61,10 +61,7 @@ pengls = function(data, glsSt, xNames, outVar, corMat, lambda, foldid, exclude =
                 optControl = lmeControl(opt = "optim", maxIter = 5e2, msVerbose = verbose,
                                         msMaxIter = 5e2, niterEM = 1e3,
                                         msMaxEval=1e3), nfolds = 10, penalty.factor = c(0, rep(1, length(xNames))), ...){
-   coords <- {
-      foo = trimws(strsplit(split = "\\+", as.character(attr(glsSt, "formula"))[2])[[1]]) #Extract the coordinates from the formula
-      foo[!foo %in% c("+", " ")]
-   }
+   coords <- parseCoords(glsSt)
    glsSt0 = glsStruct(glsSt) #Initialize correlation object
    if(missing(corMat) )
         corMat <- diag(nrow(data)) #Starting values for correlation matrix
@@ -99,7 +96,7 @@ pengls = function(data, glsSt, xNames, outVar, corMat, lambda, foldid, exclude =
     }
     out <- list("glmnet" = glmnetFit, "gls" = margCorMat, "data" = data,
                "xNames" = xNames, "outVar" = outVar, "glsSt" = glsSt,
-               "lambda" = lambda, "iter" = iter, "conv" = conv)
+               "lambda" = lambda, "iter" = iter - 1, "conv" = conv)
     class(out) <- "pengls"
     return(out)
 }

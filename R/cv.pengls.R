@@ -64,7 +64,7 @@ cv.pengls = function(data, glsSt, xNames, outVar, corMat, nfolds, foldid, scale 
                    transFunArgs = list(), loss = c("R2", "MSE"), verbose = FALSE, ...){
     loss = match.arg(loss)
     if(missing(foldid))
-        foldid <- makeFolds(nfolds, data, cvType)
+        foldid <- makeFolds(nfolds, data, cvType, coords = parseCoords(glsSt))
     if(any(c(scale, center)))
         data[, xNames] = scale(data[, xNames], scale = scale, center = center) #Center and scale
     if(missing(lambdas)){
@@ -80,7 +80,7 @@ cv.pengls = function(data, glsSt, xNames, outVar, corMat, nfolds, foldid, scale 
             cat("Fold", i, "\t")
         lapply(lambdas, function(lam){
                 pengls(data = data[id,], glsSt = glsSt, xNames = xNames,
-                     outVar = outVar, lambda = lam, ...)
+                     outVar = outVar, lambda = lam, exclude = exclude, ...)
         })
     })
     #Find R2 on left out folds
@@ -99,20 +99,21 @@ cv.pengls = function(data, glsSt, xNames, outVar, corMat, nfolds, foldid, scale 
     cvEsts <- rowMeans(LossCv)
     whichFun = switch(loss, "MSE" = which.min, "R2" = which.max)
     maxId <- whichFun(cvEsts) #minimum location
-    sdMax <- sqrt(mean((LossCv[maxId,]-cvEsts[maxId])^2)/(nrow(LossCv)-1))
+    sdMax <- sqrt(mean((LossCv[maxId,]-cvEsts[maxId])^2)/(ncol(LossCv)-1))
     cvId <- switch(loss, "MSE" = cvEsts < (cvEsts[maxId] + sdMax),
                    "R2" = cvEsts > (cvEsts[maxId] - sdMax))
     seId <- which.max(cvId)
 
     cvR2 <- cvEsts[seId]
     fullFits <- bplapply(lambdas, function(lam){ #Now the full fits with all lambdas
-        pengls(data = data, glsSt = glsSt, xNames = xNames, outVar = outVar, lambda = lam, ...)
+        pengls(data = data, glsSt = glsSt, xNames = xNames, outVar = outVar, lambda = lam,
+               exclude = exclude, ...)
     })
     coefs <- vapply(FUN.VALUE = numeric(length(xNames)+1), fullFits, function(x) as.vector(coef(x)))
     outList <- list("lambda" = lambdas, "cvm" = cvEsts, "cvsd" = sdMax,
                    "cvOpt" = cvEsts[seId], "coefs" = coefs, "bestFit" = fullFits[[seId]],
                    "lambda.min" = lambdas[maxId], "lambda.1se" = lambdas[seId],
-                   "foldid" = foldid, "glsSt" = glsSt, "loss" = loss)
+                   "foldid" = foldid, "glsSt" = glsSt, "loss" = loss, "xNames" = xNames)
     class(outList) <- "cv.pengls"
     return(outList)
 }

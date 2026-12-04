@@ -27,3 +27,10 @@ First release
 # 1.15.2
 
 - Include citation to publication through CITATION file
+
+# 1.21.1
+
+ - Correct bug in 1-SE rule, which divided by number of observations rather than folds
+ - Pass exclude correctly to pengls()
+ - Attach xNames to cv.pengls too
+ - Pass coords to makeBlockFolds to get correct spatial cross-validation
