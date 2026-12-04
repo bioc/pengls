@@ -2,8 +2,8 @@
 This repository demonstrates the use of the *pengls* package for
 high-dimensional data with spatial or temporal autocorrelation. It
 consists of an iterative loop around the *nlme* and *glmnet* packages.
-Currently, only continuous outcomes and $R^2$ as performance measure are
-implemented.
+Currently, only continuous outcomes and $R^2$ or MSE as performance
+measures are implemented.
 
 # Installation instuctions
 
@@ -72,11 +72,7 @@ penglsFit <- pengls(
 
     ## Starting iterations...
     ## Iteration 1 
-    ## Iteration 2 
-    ## Iteration 3 
-    ## Iteration 4 
-    ## Iteration 5 
-    ## Iteration 6
+    ## Iteration 2
 
 Standard extraction functions like print(), coef() and predict() are
 defined for the new “pengls” object.
@@ -86,7 +82,7 @@ penglsFit
 ```
 
     ## pengls model with correlation structure: corGaus 
-    ##  and 26 non-zero coefficients
+    ##  and 34 non-zero coefficients
 
 ``` r
 penglsCoef <- coef(penglsFit)
