@@ -43,17 +43,17 @@ We first create a toy dataset with spatial coordinates.
 
 ```{r spatialToy}
 library(nlme)
-n <- 25 #Sample size
-p <- 50 #Number of features
-g <- 15 #Size of the grid
-#Generate grid
+n <- 25 # Sample size
+p <- 50 # Number of features
+g <- 15 # Size of the grid
+# Generate grid
 Grid <- expand.grid("x" = seq_len(g), "y" = seq_len(g))
 # Sample points from grid without replacement
-GridSample <- Grid[sample(nrow(Grid), n, replace = FALSE),]
-#Generate outcome and regressors
-b <- matrix(rnorm(p*n), n , p)
-a <- rnorm(n, mean = b %*% rbinom(p, size = 1, p = 0.25), sd = 0.1) #25% signal
-#Compile to a matrix
+GridSample <- Grid[sample(nrow(Grid), n, replace = FALSE), ]
+# Generate outcome and regressors
+b <- matrix(rnorm(p * n), n, p)
+a <- rnorm(n, mean = b %*% rbinom(p, size = 1, p = 0.25), sd = 0.1) # 25% signal
+# Compile to a matrix
 df <- data.frame("a" = a, "b" = b, GridSample)
 ```
 
@@ -67,8 +67,8 @@ corStruct <- corGaus(form = ~ x + y, nugget = TRUE, value = c("range" = 5, "nugg
 Finally the model is fitted with a single outcome variable and large number of regressors, with the chosen covariance structure and for a prespecified penalty parameter $\lambda=0.2$.
 
 ```{r spatialFit}
-#Fit the pengls model, for simplicity for a simple lambda
-penglsFit <- pengls(data = df, outVar = "a", xNames = grep(names(df), pattern = "b", value =TRUE), glsSt = corStruct, lambda = 0.2, verbose = TRUE)
+# Fit the pengls model, for simplicity for a simple lambda
+penglsFit <- pengls(data = df, outVar = "a", xNames = grep(names(df), pattern = "b", value = TRUE), glsSt = corStruct, lambda = 0.2, verbose = TRUE)
 ```
 
 Standard extraction functions like print(), coef() and predict() are defined for the new "pengls" object.
@@ -85,27 +85,29 @@ The method can also account for temporal autocorrelation by defining another cor
 
 ```{r timeSetup}
 set.seed(354509)
-n <- 100 #Sample size
-p <- 10 #Number of features
-#Generate outcome and regressors
-b <- matrix(rnorm(p*n), n , p)
-a <- rnorm(n, mean = b %*% rbinom(p, size = 1, p = 0.25), sd = 0.1) #25% signal
-#Compile to a matrix
+n <- 100 # Sample size
+p <- 10 # Number of features
+# Generate outcome and regressors
+b <- matrix(rnorm(p * n), n, p)
+a <- rnorm(n, mean = b %*% rbinom(p, size = 1, p = 0.25), sd = 0.1) # 25% signal
+# Compile to a matrix
 dfTime <- data.frame("a" = a, "b" = b, "t" = seq_len(n))
-corStructTime <- corAR1(form = ~ t, value = 0.5)
+corStructTime <- corAR1(form = ~t, value = 0.5)
 ```
 
 The fitting command is similar, this time the $\lambda$ parameter is found through cross-validation of the naive glmnet (for full cross-validation , see below). We choose $\alpha=0.5$ this time, fitting an elastic net model.
 
 ```{r timeFit}
-penglsFitTime <- pengls(data = dfTime, outVar = "a", verbose = TRUE,
-xNames = grep(names(dfTime), pattern = "b", value =TRUE),
-glsSt = corStructTime, nfolds = 5, alpha = 0.5)
+penglsFitTime <- pengls(
+    data = dfTime, outVar = "a", verbose = TRUE,
+    xNames = grep(names(dfTime), pattern = "b", value = TRUE),
+    glsSt = corStructTime, nfolds = 5, alpha = 0.5
+)
 ```
 
 Show the output
 
-```{r}
+```{r timeOutput}
 penglsFitTime
 ```
 
@@ -115,17 +117,17 @@ The _pengls_ package also provides cross-validation for finding the optimal $\la
 
 ```{r registerMulticores}
 library(BiocParallel)
-register(MulticoreParam(2)) #Prepare multithereading
+register(MulticoreParam(2)) # Prepare multithereading
 ```
 
-```{r, nfolds}
-nfolds <- 3 #Number of cross-validation folds
+```{r nfolds}
+nfolds <- 3 # Number of cross-validation folds
 ```
 
 The function is called similarly to _cv.glmnet_:
 
 ```{r cvpengls}
-penglsFitCV <- cv.pengls(data = df, outVar = "a", xNames = grep(names(df), pattern = "b", value =TRUE), glsSt = corStruct, nfolds = nfolds)
+penglsFitCV <- cv.pengls(data = df, outVar = "a", xNames = grep(names(df), pattern = "b", value = TRUE), glsSt = corStruct, nfolds = nfolds)
 ```
 
 Check the result:
@@ -137,15 +139,15 @@ penglsFitCV
 By default, the 1 standard error is used to determine the optimal value of $\lambda$ \parencite{Friedman2010}:
 
 ```{r 1se}
-penglsFitCV$lambda.1se #Lambda for 1 standard error rule
-penglsFitCV$cvOpt #Corresponding R2
+penglsFitCV$lambda.1se # Lambda for 1 standard error rule
+penglsFitCV$cvOpt # Corresponding R2
 ```
 
 Extract coefficients and fold IDs.
 
 ```{r extractCv}
 head(coef(penglsFitCV))
-penglsFitCV$foldid #The folds used
+penglsFitCV$foldid # The folds used
 ```
 
 By default, blocked cross-validation is used, but random cross-validation is also available (but not recommended for timecourse or spatial data). First we illustrate the different ways graphically, again using the timecourse example: 
@@ -154,7 +156,7 @@ By default, blocked cross-validation is used, but random cross-validation is als
 set.seed(5657)
 randomFolds <- makeFolds(nfolds = nfolds, dfTime, "random", "t")
 blockedFolds <- makeFolds(nfolds = nfolds, dfTime, "blocked", "t")
-plot(dfTime$t, randomFolds, xlab ="Time", ylab ="Fold")
+plot(dfTime$t, randomFolds, xlab = "Time", ylab = "Fold")
 points(dfTime$t, blockedFolds, col = "red")
 legend("topleft", legend = c("random", "blocked"), pch = 1, col = c("black", "red"))
 ```
@@ -162,20 +164,20 @@ legend("topleft", legend = c("random", "blocked"), pch = 1, col = c("black", "re
 To perform random cross-validation
 
 ```{r cvpenglsTimeCourse}
-penglsFitCVtime <- cv.pengls(data = dfTime, outVar = "a", xNames = grep(names(dfTime), pattern = "b", value =TRUE), glsSt = corStructTime, nfolds = nfolds, cvType = "random")
+penglsFitCVtime <- cv.pengls(data = dfTime, outVar = "a", xNames = grep(names(dfTime), pattern = "b", value = TRUE), glsSt = corStructTime, nfolds = nfolds, cvType = "random")
 ```
 
 To negate baseline differences at different timepoints, it may be useful to center or scale the outcomes in the cross validation. For instance for centering only:
 
 ```{r timeCourseScale}
-penglsFitCVtimeCenter <- cv.pengls(data = dfTime, outVar = "a", xNames = grep(names(dfTime), pattern = "b", value =TRUE), glsSt = corStructTime, nfolds = nfolds, cvType = "blocked", transFun = function(x) x-mean(x))
-penglsFitCVtimeCenter$cvOpt #Better performance
+penglsFitCVtimeCenter <- cv.pengls(data = dfTime, outVar = "a", xNames = grep(names(dfTime), pattern = "b", value = TRUE), glsSt = corStructTime, nfolds = nfolds, cvType = "blocked", transFun = function(x) x - mean(x))
+penglsFitCVtimeCenter$cvOpt # Better performance
 ```
 
 Alternatively, the mean squared error (MSE) can be used as loss function, rather than the default $R^2$:
 
 ```{r spatialFitMSE}
-penglsFitCVtime <- cv.pengls(data = dfTime, outVar = "a", xNames = grep(names(dfTime), pattern = "b", value =TRUE), glsSt = corStructTime, nfolds = nfolds, loss =  "MSE")
+penglsFitCVtime <- cv.pengls(data = dfTime, outVar = "a", xNames = grep(names(dfTime), pattern = "b", value = TRUE), glsSt = corStructTime, nfolds = nfolds, loss = "MSE")
 ```
 
 # Session info

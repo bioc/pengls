@@ -5,9 +5,9 @@
 #' @method coef pengls
 #' @export
 #' @return The vector of coefficients
-coef.pengls = function(object, ...) {
+coef.pengls <- function(object, ...) {
     Coef <- coef(object$glmnet)[-1]
-    names(Coef) = c("Intercept", object$xNames)
+    names(Coef) <- c("Intercept", object$xNames)
     return(Coef)
 }
 #' Extract coefficients from a cv.pengls model
@@ -18,9 +18,9 @@ coef.pengls = function(object, ...) {
 #' @method coef cv.pengls
 #' @export
 #' @return The vector of coefficients
-coef.cv.pengls = function(object, which = "lambda.1se", ...) {
-    Coef <- object$coefs[,object$lambda == object[[which]]]
-    names(Coef) = c("Intercept", object$xNames)
+coef.cv.pengls <- function(object, which = "lambda.1se", ...) {
+    Coef <- object$coefs[, object$lambda == object[[which]]]
+    names(Coef) <- c("Intercept", object$xNames)
     return(Coef)
 }
 #' Make predictions from a pengls model
@@ -31,9 +31,10 @@ coef.cv.pengls = function(object, which = "lambda.1se", ...) {
 #' @importFrom stats predict
 #' @method predict pengls
 #' @return A vector with predicted values
-predict.pengls = function(object, newx, ...) {
-    if(missing(newx))
-        newx = as.matrix(object$data[, object$xNames])
+predict.pengls <- function(object, newx, ...) {
+    if (missing(newx)) {
+        newx <- as.matrix(object$data[, object$xNames])
+    }
     predict(object$glmnet, newx = cbind(1, newx), ...)
 }
 #' Make predictions from a cv.pengls model
@@ -43,7 +44,7 @@ predict.pengls = function(object, newx, ...) {
 #' @importFrom stats predict
 #' @method predict cv.pengls
 #' @return A vector with predicted values
-predict.cv.pengls = function(object, ...) {
+predict.cv.pengls <- function(object, ...) {
     predict.pengls(object$bestFit, ...)
 }
 #' Print a summary of a pengls model
@@ -52,9 +53,9 @@ predict.cv.pengls = function(object, ...) {
 #' @export
 #' @return Prints output to console
 #' @method print pengls
-print.pengls = function(x, ...) {
+print.pengls <- function(x, ...) {
     Class <- class(x$glsSt)[1]
-    cat("pengls model with correlation structure:", Class, "\n and", sum(coef(x)!=0)-1, "non-zero coefficients")
+    cat("pengls model with correlation structure:", Class, "\n and", sum(coef(x) != 0) - 1, "non-zero coefficients")
 }
 #' Print a summary of a cv.pengls model
 #' @param x A cv.pengls object
@@ -62,10 +63,12 @@ print.pengls = function(x, ...) {
 #' @export
 #' @return Prints output to console
 #' @method print cv.pengls
-print.cv.pengls = function(x, ...) {
-    Class  <- class(x$glsSt)[1]
-    cat("Cross-validated pengls model with correlation structure:", Class, "\n and", sum(coef(x)!=0)-1, "non-zero coefficients.\n",
-        length(unique(x$foldid)), "fold cross-validation yielded an estimated", x$loss, "of", x$cvOpt, ".")
+print.cv.pengls <- function(x, ...) {
+    Class <- class(x$glsSt)[1]
+    cat(
+        "Cross-validated pengls model with correlation structure:", Class, "\n and", sum(coef(x) != 0) - 1, "non-zero coefficients.\n",
+        length(unique(x$foldid)), "fold cross-validation yielded an estimated", x$loss, "of", x$cvOpt, "."
+    )
 }
 
 #' Extract coordinates from glsSt object
@@ -73,7 +76,7 @@ print.cv.pengls = function(x, ...) {
 #' @inheritParams pengls
 #'
 #' @returns A character vector of coordinate names
-parseCoords = function(glsSt){
-        foo = trimws(strsplit(split = "\\+", as.character(attr(glsSt, "formula"))[2])[[1]]) #Extract the coordinates from the formula
-        foo[!foo %in% c("+", " ")]
+parseCoords <- function(glsSt) {
+    foo <- trimws(strsplit(split = "\\+", as.character(attr(glsSt, "formula"))[2])[[1]]) # Extract the coordinates from the formula
+    foo[!foo %in% c("+", " ")]
 }

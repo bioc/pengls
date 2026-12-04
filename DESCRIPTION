@@ -16,7 +16,7 @@ Encoding: UTF-8
 Imports: glmnet, nlme, stats, BiocParallel
 Suggests: knitr,rmarkdown,testthat
 VignetteBuilder: knitr
-Depends: R (>= 4.5.0)
+Depends: R (>= 4.6.0)
 biocViews: Transcriptomics, Regression, TimeCourse, Spatial
 BugReports: https://github.com/sthawinke/pengls/issues
 URL: https://github.com/sthawinke/pengls
